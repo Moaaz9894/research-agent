@@ -1,0 +1,7 @@
+arxiv==4.1.1
+pymupdf==2.3
+qdrant-client==1.21.0
+openai==3.74.1
+python-dotenv==1.2.4
+pydantic>=2
+pytest
