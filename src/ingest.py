@@ -69,13 +69,18 @@ def split_text(text: str, size: int = CHUNK_CHARS, overlap: int = OVERLAP_CHARS)
         start = space + 1 if space != -1 else next_start
     return pieces
 
+def looks_like_references(text: str) -> bool:
+    """True for chunks that are mostly bibliography entries."""
+    markers = r"arXiv preprint|arXiv:\d|Proceedings of|\bpages \d+|doi:|URL https?://"
+    return len(re.findall(markers, text)) >= 3
+
 
 def chunk_paper(paper: Paper) -> list[Chunk]:
     chunks: list[Chunk] = []
     for page_no, raw in enumerate(extract_pages(paper.pdf_path), 1):
         for piece in split_text(clean(raw)):
-            if len(piece) < 100:      # page numbers, stray headers
-                continue
+            if len(piece) < 100 or looks_like_references(piece):
+                 continue
             chunks.append(Chunk(
                 chunk_id=f"{paper.paper_id}:p{page_no}:c{len(chunks)}",
                 paper_id=paper.paper_id, title=paper.title, page=page_no, text=piece))
